@@ -1,0 +1,84 @@
+# calculator.py
+import re
+import os
+import sys
+
+NUM_OP_NUM_REGEX = re.compile(r'^\s*([+-]?\d+(?:\.\d+)?)\s*([+\-/])\s([+-]?\d+(?:\.\d+)?)\s*$')
+
+def parse_input(s: str):
+    """
+    Parse input like "12 + 3" or "12+3" (supports negative and decimal numbers).
+    Returns (num1: float, op: str, num2: float) or raises ValueError on invalid input.
+    """
+    m = NUM_OP_NUM_REGEX.match(s)
+    if not m:
+        raise ValueError("Invalid format. Use: <number> <operator> <number> (e.g. 2 + 2)")
+    a, op, b = m.group(1), m.group(2), m.group(3)
+    return float(a), op, float(b)
+
+def calculate(a: float, op: str, b: float):
+    """
+    Perform calculation and return the result.
+    Raises ZeroDivisionError for division by zero.
+    """
+    if op == '+':
+        return a + b
+    if op == '-':
+        return a - b
+    if op == '*':
+        return a * b
+    if op == '/':
+        if b == 0:
+            raise ZeroDivisionError("Division by zero is not allowed.")
+        return a / b
+    raise ValueError(f"Unsupported operator: {op}")
+
+def clear_console():
+    """Clear the console screen (works on Windows and Unix)."""
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+def format_result(x: float):
+    """Format result: print as integer if whole number, otherwise as float (trim trailing zeros)."""
+    if x == int(x):
+        return str(int(x))
+    # Remove trailing zeros from float representation
+    return ('{0:.10f}'.format(x)).rstrip('0').rstrip('.')
+
+def main():
+    print("Simple Calculator")
+    print("Type an expression like: 12 + 5  or  -3.2 * 4")
+    print("Commands: 'clear' to clear screen, 'quit' or 'exit' to leave.\n")
+
+    while True:
+        try:
+            user = input("Enter calculation (or command): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nGoodbye!")
+            return
+
+        if not user:
+            continue
+
+        cmd = user.lower()
+        if cmd in ('quit', 'exit'):
+            print("Goodbye!")
+            return
+        if cmd == 'clear':
+            clear_console()
+            continue
+
+        # Try to parse and compute
+        try:
+            a, op, b = parse_input(user)
+            result = calculate(a, op, b)
+        except ValueError as ve:
+            print("Error:", ve)
+            continue
+        except ZeroDivisionError as zde:
+            print("Error:", zde)
+            continue
+
+        print("Result:", format_result(result))
+
+if _name_ == "_main_":
+    main()
